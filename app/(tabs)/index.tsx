@@ -1,98 +1,106 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { auth } from "@/lib/firebase";
+import { Ionicons } from "@expo/vector-icons";
+import { signOut } from "firebase/auth";
+import { router } from "expo-router";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import Toast from "react-native-toast-message";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  async function handleLogout() {
+    try {
+      await signOut(auth);
+      router.replace("/(auth)");
+    } catch (error: any) {
+      Toast.show({ type: "error", text1: "Erro!", text2: error.message });
+    }
+  }
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Ionicons name="school" size={48} color="#16a34a" />
+        <Text style={styles.title}>Gestão de Alunos</Text>
+        <Text style={styles.subtitle}>O que deseja fazer?</Text>
+      </View>
+
+      <View style={styles.cards}>
+        <TouchableOpacity style={styles.card} onPress={() => router.push("/cad-aluno")}>
+          <Ionicons name="person-add-outline" size={32} color="#16a34a" />
+          <Text style={styles.cardTitle}>Cadastrar Aluno</Text>
+          <Text style={styles.cardDesc}>Adicione um novo aluno ao sistema</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.card} onPress={() => router.push("/conAluno")}>
+          <Ionicons name="people-outline" size={32} color="#16a34a" />
+          <Text style={styles.cardTitle}>Consultar Alunos</Text>
+          <Text style={styles.cardDesc}>Visualize, edite ou exclua alunos</Text>
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Ionicons name="log-out-outline" size={18} color="#dc2626" />
+        <Text style={styles.logoutText}>Sair</Text>
+      </TouchableOpacity>
+
+      <Toast />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  container: {
+    flex: 1,
+    backgroundColor: "#ffffff",
+    padding: 24,
+    justifyContent: "space-between",
+  },
+  header: {
+    alignItems: "center",
+    marginTop: 48,
     gap: 8,
   },
-  stepContainer: {
+  title: {
+    fontSize: 26,
+    fontWeight: "700",
+    color: "#111827",
+    marginTop: 12,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: "#6b7280",
+  },
+  cards: {
+    gap: 16,
+  },
+  card: {
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 12,
+    padding: 24,
+    alignItems: "center",
     gap: 8,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#111827",
+  },
+  cardDesc: {
+    fontSize: 13,
+    color: "#6b7280",
+    textAlign: "center",
+  },
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 12,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  logoutText: {
+    fontSize: 16,
+    color: "#dc2626",
+    fontWeight: "600",
   },
 });
